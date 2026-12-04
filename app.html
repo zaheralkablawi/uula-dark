@@ -74,6 +74,7 @@ h1 .sub{color:#9aa3b0;font-size:13px;line-height:15px;font-weight:500}
 .mbox .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 
 .seg4{grid-template-columns:repeat(4,1fr)}.seg4 button{font-size:.78rem}
+.seg5{grid-template-columns:repeat(5,1fr)}.seg5 button{font-size:.72rem}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .thumbs button{padding:0;border:2px solid transparent;border-radius:7px;overflow:hidden;cursor:pointer;background:#000;aspect-ratio:16/9}
 .thumbs button img{display:block;width:100%;height:100%;object-fit:cover}
@@ -201,11 +202,12 @@ body.m-dark .tabs,body.m-cover .tabs{display:none}
   <div class="tabpage" id="pageTitle" hidden>
   <section class="panel" id="titlePanel">
     <span class="gt2" data-i18n="coverHead"></span>
-    <div class="seg seg4" id="tType">
+    <div class="seg seg5" id="tType">
       <button type="button" data-v="explain" aria-pressed="true" data-i18n="tExplain"></button>
       <button type="button" data-v="better" aria-pressed="false" data-i18n="tBetter"></button>
       <button type="button" data-v="bank" aria-pressed="false" data-i18n="tBank"></button>
       <button type="button" data-v="practice" aria-pressed="false" data-i18n="tPractice"></button>
+      <button type="button" data-v="duck" aria-pressed="false" data-i18n="tDuck"></button>
     </div>
     <div class="thumbs" id="tThumbs"></div>
     <input type="text" class="tin" id="tTitle" data-i18n-ph="tTitlePh" dir="auto">
@@ -259,7 +261,7 @@ const I18N = (() => {
       lockBoth: 'أكمل الخطوتين 1 و2 أولًا.', lockOne: k => 'أكمل الخطوة ' + k + ' أولًا.',
       settings: 'الإعدادات', bgColor: 'لون الخلفية', textColor: 'لون النص', accentColor: 'الأزرق يصير',
       imgChk: 'تلوين الصور الكبيرة بالأبيض', fontNote: 'الخط: UULA Sans Medium', reset: 'استعادة الافتراضي',
-      tExplain: 'الشرح', tBetter: 'الزبدة', tBank: 'بنك الأسئلة', tPractice: 'التدريبات',
+      tExplain: 'الشرح', tBetter: 'الزبدة', tBank: 'بنك الأسئلة', tPractice: 'التدريبات', tDuck: 'بط الاختبارات', tSubjectPh: 'اسم المادة',
       tTitlePh: 'عنوان الفيديو', tSubPh: 'العنوان الثانوي (اختياري)', style: k => 'نمط ' + k,
       posLabel: 'مكان الإدراج', insLabel: 'أدرج الشريحة في', posStart: 'بداية الملف', posEnd: 'نهاية الملف',
       coverHead: 'شريحة الغلاف', innerHead: 'الشرائح الداخلية', iHead: 'مع رأس أعلى الشريحة', iInsert: 'إدراج شريحة داخلية', iInserted: '✓ تم إدراج الشريحة الداخلية.', posBefore: 'قبل المحددة', posAfter: 'بعد المحددة',
@@ -302,7 +304,7 @@ const I18N = (() => {
       lockBoth: 'Finish steps 1 and 2 first.', lockOne: k => 'Finish step ' + k + ' first.',
       settings: 'Settings', bgColor: 'Background color', textColor: 'Text color', accentColor: 'Blue becomes',
       imgChk: 'Turn large pictures white', fontNote: 'Font: UULA Sans Medium', reset: 'Restore defaults',
-      tExplain: 'Lessons', tBetter: 'Better', tBank: 'Question bank', tPractice: 'Practice',
+      tExplain: 'Lessons', tBetter: 'Better', tBank: 'Question bank', tPractice: 'Practice', tDuck: 'Duck', tSubjectPh: 'Subject name',
       tTitlePh: 'Video title', tSubPh: 'Subtitle (optional)', style: k => 'Style ' + k,
       posLabel: 'Insert at', insLabel: 'Insert the slide at', posStart: 'Start of file', posEnd: 'End of file',
       coverHead: 'Cover slide', innerHead: 'Inner slides', iHead: 'With a header at the top', iInsert: 'Insert inner slide', iInserted: '✓ Inner slide inserted.', posBefore: 'Before selected', posAfter: 'After selected',
@@ -1324,11 +1326,18 @@ $('clearParts').addEventListener('click', async () => {
 });
 
 // ---------- title slide (UULA video template) ----------
+const T_VARIANTS = { explain: 3, better: 3, bank: 3, practice: 3, duck: 1 };
 let tType = load('ud-ttype', 'explain'), tVar = load('ud-tvar', 1);
 function paintTitle() {
   $('tType').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === tType)));
+  // Duck has one design and one text (the subject name)
+  const n = T_VARIANTS[tType] || 3;
+  if (tVar > n) tVar = 1;
+  const one = tType === 'duck';
+  $('tTitle').placeholder = T(one ? 'tSubjectPh' : 'tTitlePh');
+  $('tSub').hidden = one;
   const box = $('tThumbs'); box.innerHTML = '';
-  for (let k = 1; k <= 3; k++) {
+  for (let k = 1; k <= n; k++) {
     const b = document.createElement('button'); b.type = 'button'; b.title = T('style', k);
     b.setAttribute('aria-pressed', String(k === tVar));
     const im = document.createElement('img'); im.src = 'templates/title-' + tType + '-' + k + '.jpg'; im.alt = '';
@@ -1637,7 +1646,7 @@ $('aboutBtn').addEventListener('click', () => {
 })();
 
 // ---------- start ----------
-I18N.apply();
+I18N.apply(); paintTitle();
 $('appVer').textContent = VER;
 refreshLock();
 const ready = (window.Office && Office.onReady) ? Office.onReady() : Promise.resolve({});

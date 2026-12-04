@@ -300,11 +300,18 @@ $('clearParts').addEventListener('click', async () => {
 });
 
 // ---------- title slide (UULA video template) ----------
+const T_VARIANTS = { explain: 3, better: 3, bank: 3, practice: 3, duck: 1 };
 let tType = load('ud-ttype', 'explain'), tVar = load('ud-tvar', 1);
 function paintTitle() {
   $('tType').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === tType)));
+  // Duck has one design and one text (the subject name)
+  const n = T_VARIANTS[tType] || 3;
+  if (tVar > n) tVar = 1;
+  const one = tType === 'duck';
+  $('tTitle').placeholder = T(one ? 'tSubjectPh' : 'tTitlePh');
+  $('tSub').hidden = one;
   const box = $('tThumbs'); box.innerHTML = '';
-  for (let k = 1; k <= 3; k++) {
+  for (let k = 1; k <= n; k++) {
     const b = document.createElement('button'); b.type = 'button'; b.title = T('style', k);
     b.setAttribute('aria-pressed', String(k === tVar));
     const im = document.createElement('img'); im.src = 'templates/title-' + tType + '-' + k + '.jpg'; im.alt = '';
@@ -613,7 +620,7 @@ $('aboutBtn').addEventListener('click', () => {
 })();
 
 // ---------- start ----------
-I18N.apply();
+I18N.apply(); paintTitle();
 $('appVer').textContent = VER;
 refreshLock();
 const ready = (window.Office && Office.onReady) ? Office.onReady() : Promise.resolve({});
