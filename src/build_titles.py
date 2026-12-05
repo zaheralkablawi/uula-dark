@@ -1,8 +1,9 @@
 # Builds one small single-slide package per title layout of the UULA video template
+# Usage: python3 src/build_titles.py "PPT Video Template - قالب الفيديو.pptx"   → writes templates/title-<type>-<n>.pptx
 import copy, sys
 from pptx import Presentation
-SRC = 't.pptx'
-OUT = '/home/claude/uula-dark/templates/'
+SRC = sys.argv[1] if len(sys.argv) > 1 else 't.pptx'  # path to the UULA video template .pptx (not kept in git, ~40 MB)
+OUT = str(__import__('pathlib').Path(__file__).resolve().parent.parent / 'templates') + '/'
 TYPES = {'explain': [1, 2, 3], 'better': [4, 5, 6], 'bank': [13, 14, 15], 'practice': [16, 17, 18]}
 # 'duck' (بط الاختبارات) = slideLayout19 of the newer template (PPT Video Template 2): TYPES = {'duck': [19]}
 RID = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id'

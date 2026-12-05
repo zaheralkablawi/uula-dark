@@ -1,10 +1,10 @@
 # UULA Dark
 
-إضافة PowerPoint: تقسيم أوراق العمل عند الخطوط الحمراء إلى شريحة لكل قسم، وتحويلها إلى الوضع الداكن.
+إضافة PowerPoint: تقسيم أوراق العمل وتحويلها إلى شرائح داكنة، وإدراج شريحة عنوان من قالب فيديو علا.
 
+- المصدر في `src/`، والبناء: `python3 src/build.py` (→ `build/app.html`)، والنشر: `python3 src/build.py --publish` (→ `app.html`).
 - `taskpane.html` يفتح دائمًا أحدث نسخة من `app.html`.
-- `app.html` يُبنى من مجلد `src` بالأمر `python3 build.py`.
-- التثبيت على Mac: انسخ `manifest.xml` إلى
-  `~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef/`
+- تفاصيل العمل والقواعد: `CLAUDE.md`.
+- التثبيت على Mac: انسخ `manifest.xml` إلى `~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef/`. على Windows: `install/UULA-Dark-Windows.zip`.
 
 By Zaher Alkablawi
