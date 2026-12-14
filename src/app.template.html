@@ -242,4 +242,32 @@ body.m-dark .tabs,body.m-cover .tabs{display:none}
 <script>/*JSZIP*/</script>
 <script>/*ENGINE*/</script>
 <script>/*APP*/</script>
+<script>
+/* UULA fixed width — the standard of all Zaher's tools (same as Arabic Math 2.0, Zaher 2026-12-14):
+   the page is laid out 530px wide, centred when the pane is wider and scaled down (CSS zoom) when it is
+   narrower, so nothing ever reflows. Popups with position:fixed inside get the opposite zoom, so they keep
+   their full size and land where their code puts them. Do not change 530 in one tool only. */
+(function () {
+  var FIXW = 530, SEL = '.wrap', lastZ = -1, lastN = -1;
+  function fixWidth() {
+    var w = document.querySelector(SEL); if (!w) return;
+    var vw = document.documentElement.clientWidth || innerWidth, z = vw < FIXW ? +(vw / FIXW).toFixed(4) : 1;
+    w.style.width = FIXW + 'px'; w.style.maxWidth = 'none'; w.style.minWidth = '0'; w.style.boxSizing = 'border-box';
+    w.style.marginLeft = w.style.marginRight = 'auto'; w.style.zoom = z < 1 ? z : '';
+    window.__uulaZ = z;
+    var all = w.getElementsByTagName('*'); if (z === lastZ && all.length === lastN) return; lastZ = z; lastN = all.length;
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.hasAttribute('data-uz') || getComputedStyle(el).position === 'fixed') {
+        var up = el.parentElement && el.parentElement.closest('[data-uz]');
+        if (up && w.contains(up)) { el.removeAttribute('data-uz'); el.style.zoom = ''; continue; }
+        el.setAttribute('data-uz', ''); el.style.zoom = z < 1 ? +(1 / z).toFixed(4) : '';
+      }
+    }
+  }
+  window.uulaFixWidth = fixWidth;
+  addEventListener('resize', fixWidth); setInterval(fixWidth, 1000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixWidth); else fixWidth();
+})();
+</script>
 </body></html>
